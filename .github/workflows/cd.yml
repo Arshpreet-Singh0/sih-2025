@@ -11,22 +11,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3 
-
-      - name: 🔧 Set up Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 24.8.0
-
-      - name: 📦 Install dependencies
-        run: |
-            npm install -g pnpm
-            pnpm install
-
-      - name: ⚡ Build the project
-        run: |
-          npx prisma generate
-          pnpm run build
+        uses: actions/checkout@v3
 
       - name: 🔑 Setup SSH connection
         run: |
