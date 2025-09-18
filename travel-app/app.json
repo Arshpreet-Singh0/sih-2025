@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Smart Tourism",
-    "slug": "Smart Tourism",
+    "slug": "smart-tourism",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -12,14 +12,33 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.anonymous.Smart-Tourism",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "location",
+          "fetch",
+          "remote-notification"
+        ],
+        "NSLocationWhenInUseUsageDescription": "This app requires access to your location when open.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "This app requires access to your location even when closed.",
+        "NSLocationAlwaysUsageDescription": "This app requires access to your location when open.",
+        "deploymentTarget": "14"
+      },
       "config": {
         "googleMapsApiKey": "AIzaSyAYA7MCzNfrvvF7szFSYJkJl9RbVjrGqhU"
       }
     },
     "android": {
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION"
+      ],
       "config": {
-        "googleMaps": { "apiKey": "AIzaSyAYA7MCzNfrvvF7szFSYJkJl9RbVjrGqhU" }
-      }
+        "googleMaps": {
+          "apiKey": "AIzaSyAYA7MCzNfrvvF7szFSYJkJl9RbVjrGqhU"
+        }
+      },
+      "package": "com.anonymous.SmartTourism"
     },
     "web": {
       "bundler": "metro",
@@ -35,7 +54,11 @@
       "typedRoutes": true
     },
     "extra": {
-      "googleMapsApiKey": "AIzaSyAYA7MCzNfrvvF7szFSYJkJl9RbVjrGqhU"
+      "googleMapsApiKey": "AIzaSyAYA7MCzNfrvvF7szFSYJkJl9RbVjrGqhU",
+      "router": {},
+      "eas": {
+        "projectId": "7236e6c1-2380-4fd0-905b-9d0bdf85b8c1"
+      }
     }
   }
 }

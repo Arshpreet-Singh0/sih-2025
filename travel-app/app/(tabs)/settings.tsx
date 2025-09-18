@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   useColorScheme,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   Switch,
@@ -22,6 +21,8 @@ import {
   Sun,
   LogOut
 } from 'lucide-react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 

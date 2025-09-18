@@ -1,14 +1,14 @@
-import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
   useColorScheme,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
 import { Clock, MapPin, CircleCheck as CheckCircle, TriangleAlert as AlertTriangle, Phone } from 'lucide-react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
+
 
 interface SOSRecord {
   id: string;
