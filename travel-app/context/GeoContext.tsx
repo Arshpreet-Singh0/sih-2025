@@ -49,7 +49,7 @@ export const GeoProvider = ({ children }: { children: ReactNode }) => {
   const fetchRiskyAreas = async (lat: number, lng: number) => {
     try {
       const storedToken = await AsyncStorage.getItem('token');
-      if (!storedToken) throw new Error('User not authenticated');
+      if (!storedToken) return;
 
       const res = await axios.post(
         `${GEO_API_URL}/risky-areas`,

@@ -22,12 +22,15 @@ import {
   Sun,
   LogOut
 } from 'lucide-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRouter } from 'expo-router';
 
 export default function SettingsScreen() {
   const [locationTracking, setLocationTracking] = useState(true);
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('English');
+  const router = useRouter();
   
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -67,15 +70,24 @@ export default function SettingsScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert(
-      'Sign Out',
-      'Are you sure you want to sign out?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Sign Out', style: 'destructive', onPress: () => console.log('Logout') }
-      ]
-    );
-  };
+  Alert.alert(
+    'Sign Out',
+    'Are you sure you want to sign out?',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      { 
+        text: 'Sign Out', 
+        style: 'destructive', 
+        onPress: async () => {
+          await AsyncStorage.removeItem('token');
+          console.log('Logged out');
+          router.replace('/(auth)/login')
+          // You can navigate to login screen or reset app state here
+        } 
+      }
+    ]
+  );
+};
 
   const styles = createStyles(isDark);
 
