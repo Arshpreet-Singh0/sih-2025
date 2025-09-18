@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import os
 import glob
+from sklearn.metrics import accuracy_score, f1_score, classification_report, confusion_matrix
 
 app = FastAPI()
 
@@ -159,6 +160,23 @@ district_model = LogisticRegression(
     random_state=42
 )
 district_model.fit(district_X_scaled, district_y)
+# ---- After training district_model ----
+y_pred = district_model.predict(district_X_scaled)
+
+# Accuracy
+acc = accuracy_score(district_y, y_pred)
+print("Accuracy:", acc)
+
+# F1-score (macro = average across classes)
+f1 = f1_score(district_y, y_pred, average="macro")
+print("F1 Score (macro):", f1)
+
+# Detailed report
+print(classification_report(district_y, y_pred))
+
+# Confusion Matrix
+print(confusion_matrix(district_y, y_pred))
+
 
 # Create district location mapping
 DISTRICT_LOCATIONS = {}
@@ -195,6 +213,7 @@ def find_nearest_district(lat: float, lon: float, state: str) -> str:
                 best_d2 = d2
                 nearest = district
     return nearest
+
 
 @app.post("/predict")
 def predict(data: TouristData):
