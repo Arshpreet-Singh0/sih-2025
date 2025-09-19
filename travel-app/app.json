@@ -38,6 +38,7 @@
           "apiKey": "AIzaSyAYA7MCzNfrvvF7szFSYJkJl9RbVjrGqhU"
         }
       },
+      "googleServicesFile": "./google-services.json",
       "package": "com.anonymous.SmartTourism"
     },
     "web": {

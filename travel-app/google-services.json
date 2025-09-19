@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "729580002780",
+    "project_id": "travela-app-d60c3",
+    "storage_bucket": "travela-app-d60c3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:729580002780:android:b6f6088131ea4c9e90c319",
+        "android_client_info": {
+          "package_name": "com.smarttourism.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDnbEEpcMsDDdAHASiWQysI9ekD1PTThRI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

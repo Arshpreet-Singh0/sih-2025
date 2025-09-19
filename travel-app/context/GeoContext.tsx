@@ -1,4 +1,10 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from 'react';
 import { Alert } from 'react-native';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -7,8 +13,8 @@ import * as Notifications from 'expo-notifications';
 import { GEO_API_URL } from '@/constants/constant';
 
 interface RiskyArea {
-  name : string,
-  description : string,
+  name: string;
+  description: string;
   latitude: number;
   longitude: number;
 }
@@ -30,6 +36,7 @@ export const useGeo = () => useContext(GeoContext);
 export const GeoProvider = ({ children }: { children: ReactNode }) => {
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [riskyAreas, setRiskyAreas] = useState<RiskyArea[]>([]);
+  const [lastNotificationTime, setLastNotificationTime] = useState<number>(0); // store timestamp of last notification
 
   // Request notification permissions
   const registerForPushNotifications = async () => {
@@ -65,14 +72,19 @@ export const GeoProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const checkIfInRiskyArea = (lat: number, lng: number) => {
-    riskyAreas.forEach(area => {
+    riskyAreas.forEach((area) => {
       const distance = Math.sqrt(
         Math.pow((lat - area.latitude) * 111000, 2) +
-        Math.pow((lng - area.longitude) * 111000, 2)
-      ); // distance in meters
+          Math.pow((lng - area.longitude) * 111000, 2)
+      );
 
-      if (distance <= 200) { // 200m radius for risky area
-        sendNotification('Warning!', 'You entered a risky area');
+      if (distance <= 200) {
+        const now = Date.now();
+        if (now - lastNotificationTime >= 10 * 60 * 1000) { 
+          // 10 minutes = 600000 ms
+          sendNotification('⚠️ Warning!', 'You entered a risky area');
+          setLastNotificationTime(now); // update timestamp
+        }
       }
     });
   };
@@ -87,29 +99,36 @@ export const GeoProvider = ({ children }: { children: ReactNode }) => {
         return;
       }
 
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
+      const loc = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Highest,
+      });
       setUserLocation({ latitude: loc.coords.latitude, longitude: loc.coords.longitude });
       fetchRiskyAreas(loc.coords.latitude, loc.coords.longitude);
       checkIfInRiskyArea(loc.coords.latitude, loc.coords.longitude);
 
-      // Watch location changes
       Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.Highest, distanceInterval: 10 },
+        {
+          accuracy: Location.Accuracy.High,
+          distanceInterval: 50, // fires every 50 meters
+          timeInterval: 10000, // optional max 10s
+        },
         (position) => {
           const { latitude, longitude } = position.coords;
 
-          const movedDistance = Math.sqrt(
-            Math.pow((latitude - (userLocation?.latitude || 0)) * 111000, 2) +
-            Math.pow((longitude - (userLocation?.longitude || 0)) * 111000, 2)
-          );
+          let movedDistance = 0;
+          if (userLocation) {
+            movedDistance = Math.sqrt(
+              Math.pow((latitude - userLocation.latitude) * 111000, 2) +
+                Math.pow((longitude - userLocation.longitude) * 111000, 2)
+            );
+          }
 
           setUserLocation({ latitude, longitude });
 
-          if (movedDistance > 100) {
+          if (movedDistance >= 100) {
             fetchRiskyAreas(latitude, longitude);
           }
 
-          // Check if user entered any risky area
           checkIfInRiskyArea(latitude, longitude);
         }
       );

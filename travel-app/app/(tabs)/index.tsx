@@ -156,7 +156,7 @@ export default function HomeScreen() {
         )}
 
         {/* Safety Score Card */}
-        <SafetyScoreCard score={safetyScore} isDark={isDark} />
+        <SafetyScoreCard isDark={isDark} />
 
         {/* Quick Stats */}
         <View style={styles.statsContainer}>

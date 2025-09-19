@@ -1,45 +1,98 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { Shield, TrendingUp, TrendingDown } from 'lucide-react-native';
+import { useGeo } from '@/context/GeoContext';
+import axios from 'axios';
+import { ML_API_URL } from '@/constants/constant';
 
 interface SafetyScoreCardProps {
-  score: number;
   isDark: boolean;
 }
 
-export default function SafetyScoreCard({ score, isDark }: SafetyScoreCardProps) {
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return '#10B981';
-    if (score >= 60) return '#F59E0B';
-    return '#EF4444';
+export default function SafetyScoreCard({ isDark }: SafetyScoreCardProps) {
+  const { userLocation } = useGeo();
+  const [data, setData] = useState<{
+    state: string;
+    status: string;
+    score: number;
+    time_risk: string;
+    recommendations: (string | null)[];
+  } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const lastFetchedLocation = useRef<{ latitude: number; longitude: number } | null>(null);
+
+  // Helper to compute distance in meters
+  const getDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
+    return Math.sqrt(
+      Math.pow((lat1 - lat2) * 111000, 2) +
+      Math.pow((lon1 - lon2) * 111000, 2)
+    );
   };
 
-  const getScoreLabel = (score: number) => {
-    if (score >= 80) return 'Excellent';
-    if (score >= 60) return 'Good';
-    return 'Caution';
-  };
+  useEffect(() => {
+    if (!userLocation) return;
 
+    const shouldFetch =
+      !lastFetchedLocation.current ||
+      getDistance(
+        userLocation.latitude,
+        userLocation.longitude,
+        lastFetchedLocation.current.latitude,
+        lastFetchedLocation.current.longitude
+      ) >= 100; // Only fetch if moved ≥ 100m
+
+    if (!shouldFetch) return;
+
+    const fetchRiskScore = async () => {
+      setLoading(true);
+      try {
+        const res = await axios.post(`${ML_API_URL}/predict`, {
+          lat: userLocation.latitude.toString(),
+          lon: userLocation.longitude.toString(),
+          hour: new Date().getHours().toString(),
+        });
+        const modifiedData = { ...res.data, score: 100 - res.data.score }; // invert score
+        setData(modifiedData);
+        lastFetchedLocation.current = userLocation; // update last fetched location
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRiskScore();
+  }, [userLocation]);
+
+  const styles = createStyles(isDark, data ? getScoreColor(data.score) : '#10B981');
+
+  // Loader view (keeps card size)
+  if (loading || !data) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#FF7F00" />
+          <Text style={styles.loaderText}>Fetching Safety Score...</Text>
+        </View>
+      </View>
+    );
+  }
+
+  const { state, status, score, time_risk, recommendations } = data;
   const scoreColor = getScoreColor(score);
   const scoreLabel = getScoreLabel(score);
-  const trend = score >= 75 ? 'up' : 'down';
-
-  const styles = createStyles(isDark, scoreColor);
+  const trend = score >= 60 ? 'up' : 'down';
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.titleContainer}>
           <Shield size={24} color={scoreColor} />
-          <Text style={styles.title}>Safety Score</Text>
+          <Text style={styles.title}>Safety Score - {state}</Text>
         </View>
         <View style={styles.trendContainer}>
-          {trend === 'up' ? (
-            <TrendingUp size={16} color="#10B981" />
-          ) : (
-            <TrendingDown size={16} color="#EF4444" />
-          )}
-          <Text style={[styles.trendText, { color: trend === 'up' ? '#10B981' : '#EF4444' }]}>
+          {trend === 'up' ? <TrendingUp size={16} color="#EF4444" /> : <TrendingDown size={16} color="#10B981" />}
+          <Text style={[styles.trendText, { color: trend === 'up' ? '#EF4444' : '#10B981' }]}>
             {trend === 'up' ? '+5' : '-3'}
           </Text>
         </View>
@@ -47,7 +100,9 @@ export default function SafetyScoreCard({ score, isDark }: SafetyScoreCardProps)
 
       <View style={styles.scoreContainer}>
         <Text style={styles.score}>{score}</Text>
-        <Text style={styles.scoreLabel}>{scoreLabel}</Text>
+        <Text style={styles.scoreLabel}>
+          {scoreLabel} - {status} ({time_risk})
+        </Text>
       </View>
 
       <View style={styles.progressContainer}>
@@ -57,114 +112,67 @@ export default function SafetyScoreCard({ score, isDark }: SafetyScoreCardProps)
         <Text style={styles.progressText}>Based on current location & time</Text>
       </View>
 
-      <View style={styles.factorsContainer}>
-        <View style={styles.factor}>
-          <View style={[styles.factorDot, { backgroundColor: '#10B981' }]} />
-          <Text style={styles.factorText}>Safe area</Text>
-        </View>
-        <View style={styles.factor}>
-          <View style={[styles.factorDot, { backgroundColor: '#F59E0B' }]} />
-          <Text style={styles.factorText}>Daylight hours</Text>
-        </View>
-        <View style={styles.factor}>
-          <View style={[styles.factorDot, { backgroundColor: '#10B981' }]} />
-          <Text style={styles.factorText}>High activity</Text>
-        </View>
+      <View style={styles.recommendationsContainer}>
+        <Text style={styles.recommendationsTitle}>Recommendations:</Text>
+        {recommendations.filter(Boolean).map((rec, index) => (
+          <Text key={index} style={styles.recommendationText}>
+            • {rec}
+          </Text>
+        ))}
       </View>
     </View>
   );
 }
 
-const createStyles = (isDark: boolean, scoreColor: string) => StyleSheet.create({
-  container: {
-    backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
-    borderRadius: 20,
-    padding: 24,
-    marginHorizontal: 24,
-    marginBottom: 24,
-    borderWidth: 1,
-    borderColor: isDark ? '#374151' : '#E5E7EB',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: isDark ? '#FFFFFF' : '#111827',
-  },
-  trendContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  trendText: {
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  scoreContainer: {
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  score: {
-    fontSize: 48,
-    fontWeight: 'bold',
-    color: scoreColor,
-  },
-  scoreLabel: {
-    fontSize: 18,
-    color: isDark ? '#D1D5DB' : '#374151',
-    marginTop: 4,
-  },
-  progressContainer: {
-    marginBottom: 20,
-  },
-  progressBar: {
-    height: 8,
-    backgroundColor: isDark ? '#374151' : '#E5E7EB',
-    borderRadius: 4,
-    overflow: 'hidden',
-    marginBottom: 8,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: scoreColor,
-    borderRadius: 4,
-  },
-  progressText: {
-    fontSize: 14,
-    color: isDark ? '#9CA3AF' : '#6B7280',
-    textAlign: 'center',
-  },
-  factorsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  factor: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  factorDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  factorText: {
-    fontSize: 12,
-    color: isDark ? '#9CA3AF' : '#6B7280',
-  },
-});
+// Helper functions
+const getScoreColor = (score: number) => (score >= 80 ? '#EF4444' : score >= 60 ? '#F59E0B' : '#10B981');
+const getScoreLabel = (score: number) => (score >= 80 ? 'High Risk' : score >= 60 ? 'Moderate Risk' : 'Low Risk');
+
+const createStyles = (isDark: boolean, scoreColor: string) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
+      borderRadius: 20,
+      padding: 24,
+      marginHorizontal: 24,
+      marginBottom: 24,
+      borderWidth: 1,
+      borderColor: isDark ? '#374151' : '#E5E7EB',
+      elevation: 2,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 8,
+      minHeight: 350, // ensures consistent card size even when loading
+      justifyContent: 'center',
+    },
+    loaderContainer: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    loaderText: {
+      marginTop: 12,
+      fontSize: 16,
+      color: isDark ? '#FFFFFF' : '#111827',
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 20,
+    },
+    titleContainer: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    title: { fontSize: 20, fontWeight: '600', color: isDark ? '#FFFFFF' : '#111827' },
+    trendContainer: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    trendText: { fontSize: 14, fontWeight: '500' },
+    scoreContainer: { alignItems: 'center', marginBottom: 24 },
+    score: { fontSize: 48, fontWeight: 'bold', color: scoreColor },
+    scoreLabel: { fontSize: 16, color: isDark ? '#D1D5DB' : '#374151', marginTop: 4, textAlign: 'center' },
+    progressContainer: { marginBottom: 20 },
+    progressBar: { height: 8, backgroundColor: isDark ? '#374151' : '#E5E7EB', borderRadius: 4, overflow: 'hidden', marginBottom: 8 },
+    progressFill: { height: '100%', backgroundColor: scoreColor, borderRadius: 4 },
+    progressText: { fontSize: 14, color: isDark ? '#9CA3AF' : '#6B7280', textAlign: 'center' },
+    recommendationsContainer: { marginTop: 8 },
+    recommendationsTitle: { fontSize: 16, fontWeight: '600', color: isDark ? '#FFFFFF' : '#111827', marginBottom: 4 },
+    recommendationText: { fontSize: 14, color: isDark ? '#D1D5DB' : '#374151', marginBottom: 2 },
+  });
