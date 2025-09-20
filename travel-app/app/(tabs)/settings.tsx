@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import {
   View,
   Text,
@@ -25,13 +25,20 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
+import { PassContext } from '@/context/PassContext';
 
 export default function SettingsScreen() {
+  const passContext = useContext(PassContext);
+if (!passContext) {
+  throw new Error("HomeScreen must be used within a PassProvider");
+}
+
   const [locationTracking, setLocationTracking] = useState(true);
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState('English');
   const router = useRouter();
+  const { clearPass } = passContext;
   
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -127,6 +134,7 @@ export default function SettingsScreen() {
         </View>
 
         {/* Safety Section */}
+        
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Safety & Privacy</Text>
           
@@ -146,6 +154,18 @@ export default function SettingsScreen() {
               trackColor={{ false: isDark ? '#374151' : '#D1D5DB', true: '#FF7F00' }}
               thumbColor={locationTracking ? '#FFFFFF' : '#F3F4F6'}
             />
+
+            {/* Clear Pass Button */}
+  <TouchableOpacity
+    style={styles.clearPassButton}
+    onPress={() => {
+      clearPass();
+      Alert.alert("Pass Cleared", "Your tourist pass has been removed.");
+    }}
+  >
+    <Text style={styles.clearPassText}>Clear Tourist Pass</Text>
+  </TouchableOpacity>
+
           </View>
 
           <View style={styles.settingItem}>
@@ -231,6 +251,7 @@ export default function SettingsScreen() {
             <ChevronRight size={20} color={isDark ? '#6B7280' : '#9CA3AF'} />
           </TouchableOpacity>
 
+        </View>
           <TouchableOpacity style={styles.settingItem}>
             <View style={styles.settingIcon}>
               <Shield size={20} color="#6366F1" />
@@ -241,7 +262,6 @@ export default function SettingsScreen() {
             </View>
             <ChevronRight size={20} color={isDark ? '#6B7280' : '#9CA3AF'} />
           </TouchableOpacity>
-        </View>
 
         {/* Sign Out */}
         <View style={styles.section}>
@@ -316,6 +336,19 @@ const createStyles = (isDark: boolean) => StyleSheet.create({
   settingContent: {
     flex: 1,
   },
+  clearPassButton: {
+  marginTop: 16,
+  paddingVertical: 12,
+  paddingHorizontal: 16,
+  backgroundColor: "#EF4444",
+  borderRadius: 12,
+  alignItems: "center",
+},
+clearPassText: {
+  color: "#FFFFFF",
+  fontSize: 16,
+  fontWeight: "600",
+},
   settingTitle: {
     fontSize: 16,
     fontWeight: '500',

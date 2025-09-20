@@ -100,10 +100,10 @@ export default function HomeScreen() {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.greeting}>Good day, {user.name}</Text>
-          <Text style={styles.location}>
+          {/* <Text style={styles.location}>
             <MapPin size={16} color={isDark ? '#9CA3AF' : '#6B7280'} />{' '}
             {currentLocation.name}
-          </Text>
+          </Text> */}
         </View>
 
         {/* Tourist Pass Section */}

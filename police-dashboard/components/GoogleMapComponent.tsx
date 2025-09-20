@@ -28,6 +28,8 @@ export function GoogleMapComponent({ alerts, selectedAlert, onAlertSelect }: Goo
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          console.log(pos);
+          
           setCurrentLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude })
           setMapCenter({ lat: pos.coords.latitude, lng: pos.coords.longitude })
         },

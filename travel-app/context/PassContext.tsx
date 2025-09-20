@@ -70,6 +70,8 @@ export const PassProvider = ({ children }: { children: ReactNode }) => {
 
   // Clear pass from storage
   const clearPass = async () => {
+    console.log("ouyjghvyj");
+    
     setPassData(null);
     await AsyncStorage.removeItem('passData');
   };

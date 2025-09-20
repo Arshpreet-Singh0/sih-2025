@@ -67,7 +67,7 @@ export const GeoProvider = ({ children }: { children: ReactNode }) => {
       setRiskyAreas(res.data);
     } catch (error) {
       console.error(error);
-      Alert.alert('Error', 'Failed to fetch risky areas');
+      // Alert.alert('Error', 'Failed to fetch risky areas');
     }
   };
 
