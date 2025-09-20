@@ -245,6 +245,7 @@ wss.on("connection", function connection(ws, request) {
           email: dbUser?.email,
           lat: parsedData.lat,
           lng: parsedData.lng,
+          type : parsedData?.emrType,
           time: new Date(),
         };
 
