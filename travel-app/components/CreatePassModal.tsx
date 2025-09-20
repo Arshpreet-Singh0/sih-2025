@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import {
   Modal,
   View,
@@ -20,12 +20,15 @@ import {
   Calendar,
   User,
   Phone,
-  FileText,
-  ImageIcon,
+  FileText
 } from 'lucide-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PassFormData, EmergencyContact } from '@/types/TouristPass';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as ImagePicker from 'expo-image-picker';
+import { WEB3_API_URL } from '@/constants/constant';
+import axios from 'axios';
+import { PassContext } from '@/context/PassContext';
 
 interface CreatePassModalProps {
   visible: boolean;
@@ -55,8 +58,126 @@ export default function CreatePassModal({
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
 
+
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+
+
+
+const getUploadUrl = async (fileName: string, fileType: string) => {
+  try {
+    const res = await axios.post(`${WEB3_API_URL}/url`, {
+      label: fileName,
+      type: fileType,
+    });
+    console.log(res);
+    
+
+    return res.data.uploadUrl; // presigned URL to upload the file
+  } catch (err) {
+    console.error(err);
+    Alert.alert("Error", "Failed to get upload URL");
+    return null;
+  }
+};
+
+const uploadToS3 = async (uri: string, uploadUrl: string) => {
+  try {
+    const file = await fetch(uri);
+    console.log(file);
+    
+    const blob = await file.blob();
+    console.log(uploadUrl);
+    
+
+    const s3Res = await axios.put(uploadUrl, blob, {
+      headers: {
+        "Content-Type": "image/jpeg", // adjust based on fileType
+      },
+    });
+
+    return s3Res.status === 200;
+  } catch (err) {
+    console.error(err);
+    Alert.alert("Error", "Failed to upload image");
+    return false;
+  }
+};
+
+const handleSubmit = async () => {
+  if (!validateForm()) return;
+  setLoading(true);
+
+  try {
+    let finalImageUrl = "";
+
+    if (formData.photo) {
+      const fileName = `${Date.now()}-${formData.photo.split("/").pop()}`;
+      const fileType = "image/jpeg";
+
+      const uploadUrl = await getUploadUrl(fileName, fileType);
+      if (!uploadUrl) return;
+
+      const uploaded = await uploadToS3(formData.photo, uploadUrl);
+      if (!uploaded) return;
+
+      // S3 final URL
+      finalImageUrl = `https://d3staw4n9fwwx4.cloudfront.net/${fileName}`;
+      console.log(finalImageUrl);
+      
+    }
+
+    const payload = {
+      firstName: formData.name.split(" ")[0] || formData.name,
+      lastName: formData.name.split(" ")[1] || "",
+      startDate: formData.startDate,
+      endDate: formData.endDate,
+      aadharCard:
+        formData.documentType === "aadhar" ? formData.documentNumber : null,
+      passportNumber:
+        formData.documentType === "passport" ? formData.documentNumber : null,
+      itinerary: formData.travelItinerary,
+      photo: finalImageUrl,
+      emergencyContacts: formData.emergencyContacts.map((c) => ({
+        name: c.name,
+        phone: c.phoneNumber,
+        relation: c.relationship,
+      })),
+      imageurl : finalImageUrl
+    };
+
+    const storedToken = await AsyncStorage.getItem('token');
+
+    const res = await axios.post(`${WEB3_API_URL}/api/travel/create`, payload, {
+      headers : {
+        Authorization : `Bearer ${storedToken}`
+      }
+    });
+
+    if (res.status !== 200) throw new Error("Failed to create pass");
+
+    Alert.alert("Success", "Tourist pass created!");
+    onSubmit(formData);
+    onClose();
+
+    setFormData({
+      name: "",
+      photo: "",
+      documentType: "passport",
+      documentNumber: "",
+      travelItinerary: "",
+      startDate: "",
+      endDate: "",
+      emergencyContacts: [{ id: "1", name: "", phoneNumber: "", relationship: "" }],
+    });
+  } catch (error) {
+    console.error(error);
+    Alert.alert("Error", "Failed to create pass. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const addEmergencyContact = () => {
     const newContact: EmergencyContact = {
@@ -136,33 +257,6 @@ export default function CreatePassModal({
 
     if (!result.canceled) {
       setFormData((prev) => ({ ...prev, photo: result.assets[0].uri }));
-    }
-  };
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
-
-    setLoading(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 2000)); // Simulate API call
-      onSubmit(formData);
-      onClose();
-      // Reset form
-      setFormData({
-        name: '',
-        photo: '',
-        documentType: 'passport',
-        documentNumber: '',
-        travelItinerary: '',
-        startDate: '',
-        endDate: '',
-        emergencyContacts: [
-          { id: '1', name: '', phoneNumber: '', relationship: '' },
-        ],
-      });
-    } catch (error) {
-      Alert.alert('Error', 'Failed to create pass. Please try again.');
-    } finally {
-      setLoading(false);
     }
   };
 

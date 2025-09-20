@@ -31,6 +31,7 @@ model TouristPass {
   tripEndDate       DateTime           @map("trip_end_date")
   itinerary         String
   status            String
+  imageurl          String
   userId            Int                @map("user_id")
   user              User               @relation(fields: [userId], references: [id])
   emergencyContacts EmergencyContact[]

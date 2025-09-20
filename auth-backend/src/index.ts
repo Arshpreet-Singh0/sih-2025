@@ -89,11 +89,11 @@ app.post('/login', async (req: Request, res: Response) => {
     }
 
     // Generate JWT
-    const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET as string, {
+    const token = jwt.sign({ userId: user.id, role : "user" }, process.env.JWT_SECRET as string, {
       expiresIn: '7d',
     });
 
-    res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
+    res.json({ token, user: { id: user.id, name: user.name, email: user.email }});
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error' });

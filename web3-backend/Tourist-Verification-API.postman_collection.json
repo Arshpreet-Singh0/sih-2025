@@ -1,0 +1,262 @@
+{
+  "info": {
+    "name": "Tourist Verification API",
+    "description": "Complete API collection for Tourist Verification System with IPFS and Blockchain integration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "sampleTouristId",
+      "value": "TID-f8322b881307c0ed-ddcd87cc6d9881fb",
+      "type": "string"
+    },
+    {
+      "key": "sampleAddress",
+      "value": "0xAb5801a7D398351b8bE11C439e05C5B3259aeC9B",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Tourist Management",
+      "item": [
+        {
+          "name": "Get Tourist Data by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tourist/{{sampleTouristId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tourist", "{{sampleTouristId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Tourist by Address",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tourist/address/{{sampleAddress}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tourist", "address", "{{sampleAddress}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check Tourist Active Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tourist/{{sampleTouristId}}/active",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tourist", "{{sampleTouristId}}", "active"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Tourist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/tourist/{{sampleTouristId}}/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tourist", "{{sampleTouristId}}", "verify"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Travel Management",
+      "item": [
+        {
+          "name": "Create Travel Record (IPFS Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-10\",\n  \"aadharCard\": \"123456789012\",\n  \"passport\": \"AB1234567\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/travel/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "travel", "create"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Travel Record (With Blockchain)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Smith\",\n  \"startDate\": \"2025-02-01\",\n  \"endDate\": \"2025-02-15\",\n  \"aadharCard\": \"987654321098\",\n  \"passport\": \"CD9876543\",\n  \"touristAddress\": \"0x1234567890123456789012345678901234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/travel/create",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "travel", "create"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Travel Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/travel/{{sampleTouristId}}/details",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "travel", "{{sampleTouristId}}", "details"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "IPFS Operations",
+      "item": [
+        {
+          "name": "Get IPFS Data by CID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ipfs/QmRmo31uDNAhB8LjVZfJWCeGCEyFn9tB9Ea1BuERUnsvWA",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ipfs", "QmRmo31uDNAhB8LjVZfJWCeGCEyFn9tB9Ea1BuERUnsvWA"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Blockchain Operations",
+      "item": [
+        {
+          "name": "Register Tourist on Blockchain",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"touristID\": \"TID-sample-tourist-id\",\n  \"tripHash\": \"0x1234567890abcdef...\",\n  \"ipfsCID\": \"QmSampleCID...\",\n  \"tripStart\": \"1704067200\",\n  \"tripEnd\": \"1704931200\",\n  \"touristAddress\": \"0x1234567890123456789012345678901234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/tourist/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "tourist", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Extract UUID from Transaction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transaction/0x1234567890abcdef.../uuid",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transaction", "0x1234567890abcdef...", "uuid"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Transaction Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transaction/0x1234567890abcdef.../details",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transaction", "0x1234567890abcdef...", "details"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Blockchain Events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/blockchain/events?fromBlock=earliest&toBlock=latest",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "blockchain", "events"],
+              "query": [
+                {
+                  "key": "fromBlock",
+                  "value": "earliest"
+                },
+                {
+                  "key": "toBlock",
+                  "value": "latest"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
