@@ -25,10 +25,13 @@ import CreatePassModal from '@/components/CreatePassModal';
 import { PassFormData } from '@/types/TouristPass';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PassContext } from '@/context/PassContext';
+import { useTranslation } from 'react-i18next'; // Import useTranslation
+import '../../services/i18n'; // Initialize i18n
 
 const { width } = Dimensions.get('window');
 
 export default function HomeScreen() {
+  const { t } = useTranslation(); // Initialize t function for translations
   const [showSOSModal, setShowSOSModal] = useState(false);
   const [showCreatePassModal, setShowCreatePassModal] = useState(false);
   const [safetyScore, setSafetyScore] = useState(85);
@@ -44,7 +47,7 @@ export default function HomeScreen() {
 
   const passContext = useContext(PassContext);
   if (!passContext) {
-    throw new Error('HomeScreen must be used within a PassProvider');
+    throw new Error(t('home.passProviderError')); // Translated string
   }
   const { passData, fetchPass, clearPass } = passContext;
 
@@ -64,18 +67,18 @@ export default function HomeScreen() {
   const handleSOSConfirm = () => {
     setShowSOSModal(false);
     Alert.alert(
-      'SOS Sent Successfully',
-      'Emergency alert has been sent to authorities and your emergency contacts.',
-      [{ text: 'OK' }]
+      t('home.sosSuccessTitle'), // Translated string
+      t('home.sosSuccessMessage'), // Translated string
+      [{ text: t('home.ok') }] // Translated string
     );
   };
 
   const handleCreatePass = (formData: PassFormData) => {
     // In real flow → call backend API to create pass, then refetch
     Alert.alert(
-      'Tourist Pass Created!',
-      'Your digital tourist identity has been created successfully.',
-      [{ text: 'OK' }]
+      t('home.passCreatedTitle'), // Translated string
+      t('home.passCreatedMessage'), // Translated string
+      [{ text: t('home.ok') }] // Translated string
     );
     setShowCreatePassModal(false);
     fetchPass();
@@ -83,9 +86,9 @@ export default function HomeScreen() {
 
   const handleViewPassDetails = () => {
     Alert.alert(
-      'Tourist Pass Details',
-      'Full pass details and QR code scanner would be shown here.',
-      [{ text: 'OK' }]
+      t('home.passDetailsTitle'), // Translated string
+      t('home.passDetailsMessage'), // Translated string
+      [{ text: t('home.ok') }] // Translated string
     );
   };
 
@@ -99,7 +102,7 @@ export default function HomeScreen() {
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.greeting}>Good day, {user.name}</Text>
+          <Text style={styles.greeting}>{t('home.greeting', { name: user.name })}</Text> {/* Translated string */}
           {/* <Text style={styles.location}>
             <MapPin size={16} color={isDark ? '#9CA3AF' : '#6B7280'} />{' '}
             {currentLocation.name}
@@ -118,17 +121,17 @@ export default function HomeScreen() {
             <View style={styles.createPassCard}>
               <QrCode size={48} color="#FF7F00" />
               <Text style={styles.createPassTitle}>
-                Create Your Tourist Pass
+                {t('home.createPassTitle')} {/* Translated string */}
               </Text>
               <Text style={styles.createPassSubtitle}>
-                Get your digital identity for safe travel across India
+                {t('home.createPassSubtitle')} {/* Translated string */}
               </Text>
               <TouchableOpacity
                 style={styles.createPassButton}
                 onPress={() => setShowCreatePassModal(true)}
               >
                 <Plus size={20} color="#FFFFFF" />
-                <Text style={styles.createPassButtonText}>Create Pass</Text>
+                <Text style={styles.createPassButtonText}>{t('home.createPassButton')}</Text> {/* Translated string */}
               </TouchableOpacity>
             </View>
           </View>
@@ -144,7 +147,7 @@ export default function HomeScreen() {
               <Shield size={24} color="#138808" />
             </View>
             <Text style={styles.statNumber}>12</Text>
-            <Text style={styles.statLabel}>Safe Zones</Text>
+            <Text style={styles.statLabel}>{t('home.safeZones')}</Text> {/* Translated string */}
           </View>
 
           <View style={styles.statCard}>
@@ -152,7 +155,7 @@ export default function HomeScreen() {
               <AlertTriangle size={24} color="#EF4444" />
             </View>
             <Text style={styles.statNumber}>3</Text>
-            <Text style={styles.statLabel}>Risk Areas</Text>
+            <Text style={styles.statLabel}>{t('home.riskAreas')}</Text> {/* Translated string */}
           </View>
 
           <View style={styles.statCard}>
@@ -160,25 +163,25 @@ export default function HomeScreen() {
               <Zap size={24} color="#FF7F00" />
             </View>
             <Text style={styles.statNumber}>24/7</Text>
-            <Text style={styles.statLabel}>Monitoring</Text>
+            <Text style={styles.statLabel}>{t('home.monitoring')}</Text> {/* Translated string */}
           </View>
         </View>
 
         {/* Safety Tips */}
         <View style={styles.tipsSection}>
-          <Text style={styles.sectionTitle}>Safety Tips for Today</Text>
+          <Text style={styles.sectionTitle}>{t('home.safetyTipsTitle')}</Text> {/* Translated string */}
           <View style={styles.tipCard}>
             <Text style={styles.tipText}>
-              • Avoid areas marked in red on the map
+              {t('home.tip1')} {/* Translated string */}
             </Text>
             <Text style={styles.tipText}>
-              • Keep emergency contacts updated
+              {t('home.tip2')} {/* Translated string */}
             </Text>
             <Text style={styles.tipText}>
-              • Stay in well-lit public areas after dark
+              {t('home.tip3')} {/* Translated string */}
             </Text>
             <Text style={styles.tipText}>
-              • Share your location with trusted contacts
+              {t('home.tip4')} {/* Translated string */}
             </Text>
           </View>
         </View>
@@ -195,7 +198,7 @@ export default function HomeScreen() {
         >
           <AlertTriangle size={32} color="#FFFFFF" />
           <Text style={styles.panicButtonText}>SOS</Text>
-          <Text style={styles.panicButtonSubtext}>Emergency</Text>
+          <Text style={styles.panicButtonSubtext}>{t('home.emergency')}</Text> {/* Translated string */}
         </TouchableOpacity>
       </View>
 

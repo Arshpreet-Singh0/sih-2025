@@ -9,26 +9,29 @@ import {
   Switch,
   Alert,
 } from 'react-native';
-import { 
-  User, 
-  MapPin, 
-  Bell, 
-  Globe, 
-  Phone, 
-  Shield, 
+import {
+  User,
+  MapPin,
+  Bell,
+  Globe,
+  Phone,
+  Shield,
   ChevronRight,
   Moon,
   Sun,
   LogOut
 } from 'lucide-react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Picker } from '@react-native-picker/picker';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { PassContext } from '@/context/PassContext';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../services/i18n';
 
 export default function SettingsScreen() {
-  const passContext = useContext(PassContext);
+  const { t } = useTranslation();  const passContext = useContext(PassContext);
 if (!passContext) {
   throw new Error("HomeScreen must be used within a PassProvider");
 }
@@ -36,55 +39,45 @@ if (!passContext) {
   const [locationTracking, setLocationTracking] = useState(true);
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState('English');
   const router = useRouter();
   const { clearPass } = passContext;
   
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
-  const languages = [
-    'English',
-    'हिंदी (Hindi)',
-    'বাংলা (Bengali)',
-    'తెలుగు (Telugu)',
-    'मराठी (Marathi)',
-    'தமிழ் (Tamil)',
-    'ગુજરાતી (Gujarati)',
-    'ಕನ್ನಡ (Kannada)',
-  ];
+  const languageMap: { [key: string]: string } = {
+    en: 'English',
+    hi: 'हिंदी (Hindi)',
+    bn: 'বাংলা (Bengali)',
+    gu: 'ગુજરાતી (Gujarati)',
+    pa: 'ਪੰਜਾਬੀ (Punjabi)',
+    as: 'অসমীয়া (Assamese)',
+    ur: 'اردو (Urdu)',
+  };
 
-  const handleLanguageSelect = () => {
-    Alert.alert(
-      'Select Language',
-      'Choose your preferred language',
-      languages.map(lang => ({
-        text: lang,
-        onPress: () => setSelectedLanguage(lang),
-        style: lang === selectedLanguage ? 'destructive' : 'default'
-      })).concat([{ text: 'Cancel', style: 'cancel' }])
-    );
+  const handleLanguageChange = (itemValue: string) => {
+    i18n.changeLanguage(itemValue);
   };
 
   const handleEmergencyContact = () => {
     Alert.alert(
-      'Emergency Contact',
-      'Update your emergency contact information',
+      t('settings.emergencyContact'),
+      t('settings.updateEmergencyContact'),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Update', onPress: () => console.log('Update emergency contact') }
+        { text: t('settings.cancel'), style: 'cancel' },
+        { text: t('settings.update'), onPress: () => console.log('Update emergency contact') }
       ]
     );
   };
 
   const handleLogout = () => {
   Alert.alert(
-    'Sign Out',
-    'Are you sure you want to sign out?',
+    t('settings.signOut'),
+    t('signOutConfirmation'),
     [
-      { text: 'Cancel', style: 'cancel' },
+      { text: t('settings.cancel'), style: 'cancel' },
       { 
-        text: 'Sign Out', 
+        text: t('settings.signOut'), 
         style: 'destructive', 
         onPress: async () => {
           await AsyncStorage.removeItem('token');
@@ -102,21 +95,21 @@ if (!passContext) {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Settings</Text>
-        <Text style={styles.subtitle}>Customize your safety preferences</Text>
+        <Text style={styles.title}>{t('settings.title')}</Text>
+        <Text style={styles.subtitle}>{t('settings.subtitle')}</Text>
       </View>
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         {/* Profile Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Profile</Text>
+          <Text style={styles.sectionTitle}>{t('settings.profile')}</Text>
           <TouchableOpacity style={styles.settingItem}>
             <View style={styles.settingIcon}>
               <User size={20} color="#FF7F00" />
             </View>
             <View style={styles.settingContent}>
-              <Text style={styles.settingTitle}>Personal Information</Text>
-              <Text style={styles.settingSubtitle}>Update your profile details</Text>
+              <Text style={styles.settingTitle}>{t('settings.personalInformation')}</Text>
+              <Text style={styles.settingSubtitle}>{t('settings.updateProfile')}</Text>
             </View>
             <ChevronRight size={20} color={isDark ? '#6B7280' : '#9CA3AF'} />
           </TouchableOpacity>
@@ -126,7 +119,7 @@ if (!passContext) {
               <Phone size={20} color="#EF4444" />
             </View>
             <View style={styles.settingContent}>
-              <Text style={styles.settingTitle}>Emergency Contact</Text>
+              <Text style={styles.settingTitle}>{t('settings.emergencyContact')}</Text>
               <Text style={styles.settingSubtitle}>+91 98765 43210</Text>
             </View>
             <ChevronRight size={20} color={isDark ? '#6B7280' : '#9CA3AF'} />
@@ -136,16 +129,16 @@ if (!passContext) {
         {/* Safety Section */}
         
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Safety & Privacy</Text>
+          <Text style={styles.sectionTitle}>{t('settings.safetyPrivacy')}</Text>
           
           <View style={styles.settingItem}>
             <View style={styles.settingIcon}>
               <MapPin size={20} color="#138808" />
             </View>
             <View style={styles.settingContent}>
-              <Text style={styles.settingTitle}>Location Tracking</Text>
+              <Text style={styles.settingTitle}>{t('settings.locationTracking')}</Text>
               <Text style={styles.settingSubtitle}>
-                {locationTracking ? 'Real-time location sharing enabled' : 'Location sharing disabled'}
+                {locationTracking ? t('settings.locationTrackingEnabled') : t('settings.locationTrackingDisabled')}
               </Text>
             </View>
             <Switch
@@ -160,10 +153,10 @@ if (!passContext) {
     style={styles.clearPassButton}
     onPress={() => {
       clearPass();
-      Alert.alert("Pass Cleared", "Your tourist pass has been removed.");
+      Alert.alert(t('settings.passCleared'), t('settings.passClearedMessage'));
     }}
   >
-    <Text style={styles.clearPassText}>Clear Tourist Pass</Text>
+    <Text style={styles.clearPassText}>{t('settings.clearPass')}</Text>
   </TouchableOpacity>
 
           </View>
@@ -173,9 +166,9 @@ if (!passContext) {
               <Bell size={20} color="#F59E0B" />
             </View>
             <View style={styles.settingContent}>
-              <Text style={styles.settingTitle}>Safety Notifications</Text>
+              <Text style={styles.settingTitle}>{t('settings.safetyNotifications')}</Text>
               <Text style={styles.settingSubtitle}>
-                {notifications ? 'Receive safety alerts and updates' : 'Notifications disabled'}
+                {notifications ? t('settings.notificationsEnabled') : t('settings.notificationsDisabled')}
               </Text>
             </View>
             <Switch
@@ -191,8 +184,8 @@ if (!passContext) {
               <Shield size={20} color="#3B82F6" />
             </View>
             <View style={styles.settingContent}>
-              <Text style={styles.settingTitle}>Privacy Settings</Text>
-              <Text style={styles.settingSubtitle}>Manage your data and privacy</Text>
+              <Text style={styles.settingTitle}>{t('settings.privacySettings')}</Text>
+              <Text style={styles.settingSubtitle}>{t('settings.managePrivacy')}</Text>
             </View>
             <ChevronRight size={20} color={isDark ? '#6B7280' : '#9CA3AF'} />
           </TouchableOpacity>
@@ -200,18 +193,26 @@ if (!passContext) {
 
         {/* App Preferences */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>App Preferences</Text>
+          <Text style={styles.sectionTitle}>{t('settings.appPreferences')}</Text>
           
-          <TouchableOpacity style={styles.settingItem} onPress={handleLanguageSelect}>
+          <View style={styles.settingItem}>
             <View style={styles.settingIcon}>
               <Globe size={20} color="#8B5CF6" />
             </View>
             <View style={styles.settingContent}>
-              <Text style={styles.settingTitle}>Language</Text>
-              <Text style={styles.settingSubtitle}>{selectedLanguage}</Text>
+              <Text style={styles.settingTitle}>{t('settings.language')}</Text>
+              <Picker
+                selectedValue={i18n.language}
+                onValueChange={(itemValue) => handleLanguageChange(itemValue)}
+                style={{ color: isDark ? '#FFFFFF' : '#111827', flex: 1 }}
+                dropdownIconColor={isDark ? '#FFFFFF' : '#111827'}
+              >
+                {Object.keys(languageMap).map((langCode) => (
+                  <Picker.Item key={langCode} label={languageMap[langCode]} value={langCode} />
+                ))}
+              </Picker>
             </View>
-            <ChevronRight size={20} color={isDark ? '#6B7280' : '#9CA3AF'} />
-          </TouchableOpacity>
+          </View>
 
           <View style={styles.settingItem}>
             <View style={styles.settingIcon}>
@@ -222,9 +223,9 @@ if (!passContext) {
               )}
             </View>
             <View style={styles.settingContent}>
-              <Text style={styles.settingTitle}>Dark Mode</Text>
+              <Text style={styles.settingTitle}>{t('settings.darkMode')}</Text>
               <Text style={styles.settingSubtitle}>
-                {darkMode ? 'Dark theme enabled' : 'Light theme enabled'}
+                {darkMode ? t('settings.darkTheme') : t('settings.lightTheme')}
               </Text>
             </View>
             <Switch
@@ -238,15 +239,15 @@ if (!passContext) {
 
         {/* Support Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Support</Text>
+          <Text style={styles.sectionTitle}>{t('settings.support')}</Text>
           
           <TouchableOpacity style={styles.settingItem}>
             <View style={styles.settingIcon}>
               <Phone size={20} color="#10B981" />
             </View>
             <View style={styles.settingContent}>
-              <Text style={styles.settingTitle}>Help & Support</Text>
-              <Text style={styles.settingSubtitle}>Get help and contact support</Text>
+              <Text style={styles.settingTitle}>{t('settings.helpSupport')}</Text>
+              <Text style={styles.settingSubtitle}>{t('settings.getHelp')}</Text>
             </View>
             <ChevronRight size={20} color={isDark ? '#6B7280' : '#9CA3AF'} />
           </TouchableOpacity>
@@ -257,8 +258,8 @@ if (!passContext) {
               <Shield size={20} color="#6366F1" />
             </View>
             <View style={styles.settingContent}>
-              <Text style={styles.settingTitle}>Terms & Privacy</Text>
-              <Text style={styles.settingSubtitle}>Legal information</Text>
+              <Text style={styles.settingTitle}>{t('settings.termsPrivacy')}</Text>
+              <Text style={styles.settingSubtitle}>{t('settings.legalInfo')}</Text>
             </View>
             <ChevronRight size={20} color={isDark ? '#6B7280' : '#9CA3AF'} />
           </TouchableOpacity>
@@ -270,8 +271,8 @@ if (!passContext) {
               <LogOut size={20} color="#EF4444" />
             </View>
             <View style={styles.settingContent}>
-              <Text style={[styles.settingTitle, styles.signOutText]}>Sign Out</Text>
-              <Text style={styles.settingSubtitle}>Sign out from your account</Text>
+              <Text style={[styles.settingTitle, styles.signOutText]}>{t('signOut')}</Text>
+              <Text style={styles.settingSubtitle}>{t('settings.signOutSubtitle')}</Text>
             </View>
           </TouchableOpacity>
         </View>

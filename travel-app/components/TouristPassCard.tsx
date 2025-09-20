@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { Calendar, User, Shield, Hash } from "lucide-react-native";
+import { useTranslation } from 'react-i18next'; // Import useTranslation
 
 interface PassData {
   pass: {
@@ -31,13 +32,14 @@ export default function TouristPassCard({
   isDark,
   onViewDetails,
 }: TouristPassCardProps) {
+  const { t } = useTranslation(); // Initialize t function for translations
   const { pass, details } = data;
 
   const isActive = new Date() > new Date();
-  // const daysRemaining = Math.ceil(
-  //   (new Date(details.endDate).getTime() - new Date().getTime()) /
-  //     (1000 * 60 * 60 * 24)
-  // );
+  const daysRemaining = Math.ceil(
+  (new Date(details.endDate).getTime() - new Date().getTime()) /
+    (1000 * 60 * 60 * 24)
+  );
 
   const styles = createStyles(isDark, isActive);
 
@@ -68,6 +70,7 @@ export default function TouristPassCard({
             />
             <Text style={styles.statusText}>
               {/* {isActive ? `Active (${daysRemaining} days left)` : "Expired"} */}
+              {isActive ? t('touristPassCard.active', { days: daysRemaining }) : t('touristPassCard.expired')}
             </Text>
           </View>
         </View>
@@ -76,7 +79,7 @@ export default function TouristPassCard({
       {/* QR Code */}
       <View style={styles.qrWrapper}>
         <QRCode
-          value={`${'http://localhost:3000'}/${pass?.touristID}`}
+          value={`http://localhost:3000/${pass?.touristID}`}
           size={180}
           backgroundColor="transparent"
           color={isDark ? "#111827" : "#000000"}
@@ -87,7 +90,7 @@ export default function TouristPassCard({
       <View style={styles.passInfo}>
         <View style={styles.infoRow}>
           <Hash size={16} color={isDark ? "#9CA3AF" : "#6B7280"} />
-          <Text style={styles.infoLabel}>Blockchain ID:</Text>
+          <Text style={styles.infoLabel}>{t('touristPassCard.blockchainId')}:</Text>
           <Text style={styles.infoValue} numberOfLines={1}>
             {pass.tripHash.substring(0, 12)}...
           </Text>
@@ -95,7 +98,7 @@ export default function TouristPassCard({
 
         <View style={styles.infoRow}>
           <Calendar size={16} color={isDark ? "#9CA3AF" : "#6B7280"} />
-          <Text style={styles.infoLabel}>Valid Until:</Text>
+          <Text style={styles.infoLabel}>{t('touristPassCard.validUntil')}:</Text>
           <Text style={styles.infoValue}>
             {/* {new Date(details.endDate).toLocaleDateString()} */}
           </Text>
@@ -103,7 +106,7 @@ export default function TouristPassCard({
 
         <View style={styles.infoRow}>
           <User size={16} color={isDark ? "#9CA3AF" : "#6B7280"} />
-          <Text style={styles.infoLabel}>Status:</Text>
+          <Text style={styles.infoLabel}>{t('touristPassCard.status')}:</Text>
           <Text style={styles.infoValue}>{pass.status.toUpperCase()}</Text>
         </View>
       </View>
@@ -111,7 +114,7 @@ export default function TouristPassCard({
       {/* Footer */}
       <View style={styles.footer}>
         <Shield size={16} color="#FF7F00" />
-        <Text style={styles.footerText}>Digital Tourist Identity Pass</Text>
+        <Text style={styles.footerText}>{t('touristPassCard.footer')}</Text>
       </View>
     </TouchableOpacity>
   );

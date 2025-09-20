@@ -15,8 +15,11 @@ import { Link, router } from 'expo-router';
 import { Eye, EyeOff, Mail, Lock, User, Phone } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { signup } from '@/services/auth';
+import { useTranslation } from 'react-i18next'; // Import useTranslation
+import '../../services/i18n'; // Ensure i18n is initialized
 
 export default function SignupScreen() {
+  const { t } = useTranslation(); // Initialize t function for translations
   const [formData, setFormData] = useState({
     email: '',
     name: '',
@@ -34,25 +37,25 @@ export default function SignupScreen() {
     const newErrors: { [key: string]: string } = {};
 
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('signup.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Invalid email format';
+      newErrors.email = t('signup.invalidEmail');
     }
 
     if (!formData.password.trim()) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('signup.passwordRequired');
     } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+      newErrors.password = t('signup.passwordLength');
     }
 
     if (!formData.confirmPassword.trim()) {
-      newErrors.confirmPassword = 'Please confirm your password';
+      newErrors.confirmPassword = t('signup.confirmPasswordRequired');
     } else if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+      newErrors.confirmPassword = t('signup.passwordsDoNotMatch');
     }
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Name is required';
+      newErrors.name = t('signup.nameRequired');
     }
 
     setErrors(newErrors);
@@ -79,8 +82,8 @@ export default function SignupScreen() {
       router.replace('/(tabs)');
     } catch (error: any) {
       const message =
-        error.response?.data?.message || 'Signup failed. Please try again.';
-      Alert.alert('Error', message);
+        error.response?.data?.message || t('signup.signupFailed');
+      Alert.alert(t('errorTitle'), message);
     } finally {
       setLoading(false);
     }
@@ -99,9 +102,9 @@ export default function SignupScreen() {
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <Text style={styles.title}>Create Account</Text>
+          <Text style={styles.title}>{t('signup.title')}</Text>
           <Text style={styles.subtitle}>
-            Join us to stay safe while traveling
+            {t('signup.subtitle')}
           </Text>
         </View>
 
@@ -115,7 +118,7 @@ export default function SignupScreen() {
           />
           <TextInput
             style={[styles.input, errors.name && styles.inputError]}
-            placeholder="Full Name"
+            placeholder={t('signup.fullNamePlaceholder')}
             placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
             value={formData.name}
             onChangeText={(text) => updateFormData('name', text)}
@@ -131,7 +134,7 @@ export default function SignupScreen() {
             />
             <TextInput
               style={[styles.input, errors.email && styles.inputError]}
-              placeholder="Email address"
+              placeholder={t('signup.emailPlaceholder')}
               placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
               value={formData.email}
               onChangeText={(text) => updateFormData('email', text)}
@@ -154,7 +157,7 @@ export default function SignupScreen() {
                 styles.passwordInput,
                 errors.password && styles.inputError,
               ]}
-              placeholder="Password"
+              placeholder={t('signup.passwordPlaceholder')}
               placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
               value={formData.password}
               onChangeText={(text) => updateFormData('password', text)}
@@ -188,7 +191,7 @@ export default function SignupScreen() {
                 styles.passwordInput,
                 errors.confirmPassword && styles.inputError,
               ]}
-              placeholder="Confirm password"
+              placeholder={t('signup.confirmPasswordPlaceholder')}
               placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
               value={formData.confirmPassword}
               onChangeText={(text) => updateFormData('confirmPassword', text)}
@@ -216,15 +219,15 @@ export default function SignupScreen() {
             disabled={loading}
           >
             <Text style={styles.signupButtonText}>
-              {loading ? 'Creating Account...' : 'Create Account'}
+              {loading ? t('signup.creatingAccount') : t('signup.createAccount')}
             </Text>
           </TouchableOpacity>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Already have an account? </Text>
+            <Text style={styles.footerText}>{t('signup.alreadyHaveAccount')}</Text>
             <Link href="/(auth)/login" asChild>
               <TouchableOpacity>
-                <Text style={styles.linkText}>Sign In</Text>
+                <Text style={styles.linkText}>{t('signup.signIn')}</Text>
               </TouchableOpacity>
             </Link>
           </View>

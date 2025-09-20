@@ -15,8 +15,11 @@ import { Link, router } from 'expo-router';
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react-native';
 import { login } from '../../services/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTranslation } from 'react-i18next';
+import '../../services/i18n'; // Ensure i18n is initialized
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -29,15 +32,15 @@ export default function LoginScreen() {
     const newErrors: {[key: string]: string} = {};
     
     if (!email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('login.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newErrors.email = 'Invalid email format';
+      newErrors.email = t('login.invalidEmail');
     }
     
     if (!password.trim()) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('login.passwordRequired');
     } else if (password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+      newErrors.password = t('login.passwordLength');
     }
     
     setErrors(newErrors);
@@ -59,8 +62,8 @@ export default function LoginScreen() {
     // Navigate to main app tabs
     router.replace('/(tabs)');
   } catch (error: any) {
-    const message = error.response?.data?.message || 'Login failed. Please try again.';
-    Alert.alert('Error', message);
+    const message = error.response?.data?.message || t('login.loginFailed'); // Translated
+    Alert.alert(t('errorTitle'), message); // Translated 'Error'
   } finally {
     setLoading(false);
   }
@@ -75,8 +78,8 @@ export default function LoginScreen() {
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <Text style={styles.title}>Welcome Back</Text>
-          <Text style={styles.subtitle}>Sign in to continue your safe journey</Text>
+          <Text style={styles.title}>{t('login.title')}</Text>
+          <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
         </View>
 
         <View style={styles.form}>
@@ -84,7 +87,7 @@ export default function LoginScreen() {
             <Mail size={20} color={isDark ? '#9CA3AF' : '#6B7280'} style={styles.inputIcon} />
             <TextInput
               style={[styles.input, errors.email && styles.inputError]}
-              placeholder="Email address"
+              placeholder={t('login.emailPlaceholder')} // Translated
               placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
               value={email}
               onChangeText={setEmail}
@@ -99,7 +102,7 @@ export default function LoginScreen() {
             <Lock size={20} color={isDark ? '#9CA3AF' : '#6B7280'} style={styles.inputIcon} />
             <TextInput
               style={[styles.input, styles.passwordInput, errors.password && styles.inputError]}
-              placeholder="Password"
+              placeholder={t('login.passwordPlaceholder')} // Translated
               placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
               value={password}
               onChangeText={setPassword}
@@ -125,15 +128,15 @@ export default function LoginScreen() {
             disabled={loading}
           >
             <Text style={styles.loginButtonText}>
-              {loading ? 'Signing In...' : 'Sign In'}
+              {loading ? t('login.signingIn') : t('login.signIn')} // Translated
             </Text>
           </TouchableOpacity>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>Don't have an account? </Text>
+            <Text style={styles.footerText}>{t('login.noAccount')}</Text> // Translated
             <Link href="/(auth)/signup" asChild>
               <TouchableOpacity>
-                <Text style={styles.linkText}>Sign Up</Text>
+                <Text style={styles.linkText}>{t('login.signUp')}</Text> // Translated
               </TouchableOpacity>
             </Link>
           </View>

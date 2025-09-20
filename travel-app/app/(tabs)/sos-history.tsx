@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Clock, MapPin, CircleCheck as CheckCircle, TriangleAlert as AlertTriangle, Phone } from 'lucide-react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from 'react-i18next'; // Import useTranslation
 
 
 interface SOSRecord {
@@ -20,13 +21,14 @@ interface SOSRecord {
 }
 
 export default function SOSHistoryScreen() {
+  const { t } = useTranslation(); // Initialize t function for translations
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
   const sosHistory: SOSRecord[] = [
     {
       id: '1',
-      date: 'Today',
+      date: t('sosHistory.today'),
       time: '2:30 PM',
       location: 'Connaught Place, New Delhi',
       status: 'resolved',
@@ -34,7 +36,7 @@ export default function SOSHistoryScreen() {
     },
     {
       id: '2',
-      date: 'Yesterday',
+      date: t('sosHistory.yesterday'),
       time: '8:45 PM',
       location: 'India Gate, New Delhi',
       status: 'resolved',
@@ -81,17 +83,17 @@ export default function SOSHistoryScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>SOS History</Text>
-        <Text style={styles.subtitle}>Your emergency alert records</Text>
+        <Text style={styles.title}>{t('sosHistory.title')}</Text>
+        <Text style={styles.subtitle}>{t('sosHistory.subtitle')}</Text>
       </View>
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         {sosHistory.length === 0 ? (
           <View style={styles.emptyState}>
             <AlertTriangle size={48} color={isDark ? '#6B7280' : '#9CA3AF'} />
-            <Text style={styles.emptyTitle}>No SOS Records</Text>
+            <Text style={styles.emptyTitle}>{t('sosHistory.noRecordsTitle')}</Text>
             <Text style={styles.emptyText}>
-              Your emergency alerts will appear here. Stay safe!
+              {t('sosHistory.noRecordsText')}
             </Text>
           </View>
         ) : (
@@ -106,7 +108,7 @@ export default function SOSHistoryScreen() {
                     <View style={styles.statusContainer}>
                       <StatusIcon size={20} color={statusColor} />
                       <Text style={[styles.statusText, { color: statusColor }]}>
-                        {record.status.charAt(0).toUpperCase() + record.status.slice(1)}
+                        {t(`sosHistory.status.${record.status}`)}
                       </Text>
                     </View>
                     <Text style={styles.dateTime}>
@@ -126,7 +128,7 @@ export default function SOSHistoryScreen() {
                       <View style={styles.responseContainer}>
                         <Clock size={16} color={isDark ? '#9CA3AF' : '#6B7280'} />
                         <Text style={styles.responseText}>
-                          Response time: {record.responseTime}
+                          {t('sosHistory.responseTime', { time: record.responseTime })}
                         </Text>
                       </View>
                     )}
@@ -136,7 +138,7 @@ export default function SOSHistoryScreen() {
                     <View style={styles.actionContainer}>
                       <TouchableOpacity style={styles.actionButton}>
                         <Phone size={16} color="#FF7F00" />
-                        <Text style={styles.actionText}>Contact Support</Text>
+                        <Text style={styles.actionText}>{t('sosHistory.contactSupport')}</Text>
                       </TouchableOpacity>
                     </View>
                   )}
@@ -148,9 +150,9 @@ export default function SOSHistoryScreen() {
 
         <View style={styles.footer}>
           <View style={styles.emergencyInfo}>
-            <Text style={styles.emergencyTitle}>Emergency Contacts</Text>
-            <Text style={styles.emergencyText}>Police: 100 • Ambulance: 108</Text>
-            <Text style={styles.emergencyText}>Tourist Helpline: 1363</Text>
+            <Text style={styles.emergencyTitle}>{t('sosHistory.emergencyContacts')}</Text>
+            <Text style={styles.emergencyText}>{t('sosHistory.police')}: 100 • {t('sosHistory.ambulance')}: 108</Text>
+            <Text style={styles.emergencyText}>{t('sosHistory.touristHelpline')}: 1363</Text>
           </View>
         </View>
       </ScrollView>

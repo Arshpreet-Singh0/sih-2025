@@ -29,6 +29,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { WEB3_API_URL } from '@/constants/constant';
 import axios from 'axios';
 import { PassContext } from '@/context/PassContext';
+import { useTranslation } from 'react-i18next'; // Import useTranslation
 
 interface CreatePassModalProps {
   visible: boolean;
@@ -41,6 +42,7 @@ export default function CreatePassModal({
   onClose,
   onSubmit,
 }: CreatePassModalProps) {
+  const { t } = useTranslation(); // Initialize t function for translations
   const [formData, setFormData] = useState<PassFormData>({
     name: '',
     photo: '',
@@ -76,7 +78,7 @@ const getUploadUrl = async (fileName: string, fileType: string) => {
     return res.data.uploadUrl; // presigned URL to upload the file
   } catch (err) {
     console.error(err);
-    Alert.alert("Error", "Failed to get upload URL");
+    Alert.alert(t('errorTitle'), t('createPass.errors.uploadUrlError'));
     return null;
   }
 };
@@ -99,7 +101,7 @@ const uploadToS3 = async (uri: string, uploadUrl: string) => {
     return s3Res.status === 200;
   } catch (err) {
     console.error(err);
-    Alert.alert("Error", "Failed to upload image");
+    Alert.alert(t('errorTitle'), t('createPass.errors.uploadImageError'));
     return false;
   }
 };
@@ -154,9 +156,9 @@ const handleSubmit = async () => {
       }
     });
 
-    if (res.status !== 200) throw new Error("Failed to create pass");
+    if (res.status !== 200) throw new Error(t('createPass.errors.createPassError'));
 
-    Alert.alert("Success", "Tourist pass created!");
+    Alert.alert(t('createPass.errors.success'), t('createPass.errors.passCreated'));
     onSubmit(formData);
     onClose();
 
@@ -172,7 +174,7 @@ const handleSubmit = async () => {
     });
   } catch (error) {
     console.error(error);
-    Alert.alert("Error", "Failed to create pass. Please try again.");
+    Alert.alert(t('errorTitle'), t('createPass.errors.createPassErrorWithRetry'));
   } finally {
     setLoading(false);
   }
@@ -217,22 +219,22 @@ const handleSubmit = async () => {
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {};
 
-    if (!formData.name.trim()) newErrors.name = 'Name is required';
-    if (!formData.photo) newErrors.photo = 'Photo is required';
+    if (!formData.name.trim()) newErrors.name = t('createPass.errors.nameRequired');
+    if (!formData.photo) newErrors.photo = t('createPass.errors.photoRequired');
     if (!formData.documentNumber.trim())
-      newErrors.documentNumber = 'Document number is required';
+      newErrors.documentNumber = t('createPass.errors.documentNumberRequired');
     if (!formData.travelItinerary.trim())
-      newErrors.travelItinerary = 'Travel itinerary is required';
-    if (!formData.startDate) newErrors.startDate = 'Start date is required';
-    if (!formData.endDate) newErrors.endDate = 'End date is required';
+      newErrors.travelItinerary = t('createPass.errors.travelItineraryRequired');
+    if (!formData.startDate) newErrors.startDate = t('createPass.errors.startDateRequired');
+    if (!formData.endDate) newErrors.endDate = t('createPass.errors.endDateRequired');
 
     formData.emergencyContacts.forEach((contact, index) => {
       if (!contact.name.trim())
-        newErrors[`contact_${index}_name`] = 'Contact name is required';
+        newErrors[`contact_${index}_name`] = t('createPass.errors.contactNameRequired');
       if (!contact.phoneNumber.trim())
-        newErrors[`contact_${index}_phone`] = 'Phone number is required';
+        newErrors[`contact_${index}_phone`] = t('createPass.errors.phoneNumberRequired');
       if (!contact.relationship.trim())
-        newErrors[`contact_${index}_relationship`] = 'Relationship is required';
+        newErrors[`contact_${index}_relationship`] = t('createPass.errors.relationshipRequired');
     });
 
     setErrors(newErrors);
@@ -243,8 +245,8 @@ const handleSubmit = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
       Alert.alert(
-        'Permission required',
-        'Camera access is needed to take a photo'
+        t('createPass.errors.permissionRequired'),
+        t('createPass.errors.cameraAccessRequired')
       );
       return;
     }
@@ -270,7 +272,7 @@ const handleSubmit = async () => {
     >
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.title}>Create Tourist Pass</Text>
+          <Text style={styles.title}>{t('createPass.title')}</Text>
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
             <X size={24} color={isDark ? '#FFFFFF' : '#111827'} />
           </TouchableOpacity>
@@ -282,7 +284,7 @@ const handleSubmit = async () => {
         >
           {/* Photo Section */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Profile Photo</Text>
+            <Text style={styles.sectionTitle}>{t('createPass.profilePhoto')}</Text>
 
             {/* Center buttons */}
             <View
@@ -297,7 +299,7 @@ const handleSubmit = async () => {
                 onPress={handleTakePhoto}
               >
                 <Camera size={32} color={isDark ? '#9CA3AF' : '#6B7280'} />
-                <Text style={styles.photoText}>Take Photo</Text>
+                <Text style={styles.photoText}>{t('createPass.takePhoto')}</Text>
               </TouchableOpacity>
             </View>
 
@@ -315,13 +317,13 @@ const handleSubmit = async () => {
 
           {/* Personal Information */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Personal Information</Text>
+            <Text style={styles.sectionTitle}>{t('createPass.personalInformation')}</Text>
 
             <View style={styles.inputContainer}>
               <User size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
               <TextInput
                 style={styles.input}
-                placeholder="Full Name"
+                placeholder={t('createPass.fullName')}
                 placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
                 value={formData.name}
                 onChangeText={(text) =>
@@ -349,7 +351,7 @@ const handleSubmit = async () => {
                       styles.documentTypeTextActive,
                   ]}
                 >
-                  Passport
+                  {t('createPass.passport')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -369,7 +371,7 @@ const handleSubmit = async () => {
                       styles.documentTypeTextActive,
                   ]}
                 >
-                  Aadhar
+                  {t('createPass.aadhar')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -378,9 +380,7 @@ const handleSubmit = async () => {
               <FileText size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
               <TextInput
                 style={styles.input}
-                placeholder={`${
-                  formData.documentType === 'passport' ? 'Passport' : 'Aadhar'
-                } Number`}
+                placeholder={t(formData.documentType === 'passport' ? 'createPass.passportNumber' : 'createPass.aadharNumber')}
                 placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
                 value={formData.documentNumber}
                 onChangeText={(text) =>
@@ -395,13 +395,13 @@ const handleSubmit = async () => {
 
           {/* Travel Information */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Travel Information</Text>
+            <Text style={styles.sectionTitle}>{t('createPass.travelInformation')}</Text>
 
             <View style={styles.inputContainer}>
               <FileText size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="Travel Itinerary (Places to visit, purpose of visit, etc.)"
+                placeholder={t('createPass.travelItinerary')}
                 placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
                 value={formData.travelItinerary}
                 onChangeText={(text) =>
@@ -422,7 +422,7 @@ const handleSubmit = async () => {
               >
                 <Calendar size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
                 <Text style={styles.dateInput}>
-                  {formData.startDate || 'Select Start Date'}
+                  {formData.startDate || t('createPass.selectStartDate')}
                 </Text>
               </TouchableOpacity>
 
@@ -432,7 +432,7 @@ const handleSubmit = async () => {
               >
                 <Calendar size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
                 <Text style={styles.dateInput}>
-                  {formData.endDate || 'Select End Date'}
+                  {formData.endDate || t('createPass.selectEndDate')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -485,7 +485,7 @@ const handleSubmit = async () => {
           {/* Emergency Contacts */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Emergency Contacts</Text>
+              <Text style={styles.sectionTitle}>{t('createPass.emergencyContacts')}</Text>
               <TouchableOpacity
                 onPress={addEmergencyContact}
                 style={styles.addButton}
@@ -497,7 +497,7 @@ const handleSubmit = async () => {
             {formData.emergencyContacts.map((contact, index) => (
               <View key={contact.id} style={styles.contactContainer}>
                 <View style={styles.contactHeader}>
-                  <Text style={styles.contactTitle}>Contact {index + 1}</Text>
+                  <Text style={styles.contactTitle}>{t('createPass.contact', { index: index + 1 })}</Text>
                   {formData.emergencyContacts.length > 1 && (
                     <TouchableOpacity
                       onPress={() => removeEmergencyContact(contact.id)}
@@ -512,7 +512,7 @@ const handleSubmit = async () => {
                   <User size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
                   <TextInput
                     style={styles.input}
-                    placeholder="Contact Name"
+                    placeholder={t('createPass.contactName')}
                     placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
                     value={contact.name}
                     onChangeText={(text) =>
@@ -530,7 +530,7 @@ const handleSubmit = async () => {
                   <Phone size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
                   <TextInput
                     style={styles.input}
-                    placeholder="Phone Number"
+                    placeholder={t('createPass.phoneNumber')}
                     placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
                     value={contact.phoneNumber}
                     onChangeText={(text) =>
@@ -549,7 +549,7 @@ const handleSubmit = async () => {
                   <User size={20} color={isDark ? '#9CA3AF' : '#6B7280'} />
                   <TextInput
                     style={styles.input}
-                    placeholder="Relationship (e.g., Father, Friend)"
+                    placeholder={t('createPass.relationship')}
                     placeholderTextColor={isDark ? '#6B7280' : '#9CA3AF'}
                     value={contact.relationship}
                     onChangeText={(text) =>
@@ -576,7 +576,7 @@ const handleSubmit = async () => {
             disabled={loading}
           >
             <Text style={styles.submitButtonText}>
-              {loading ? 'Creating Pass...' : 'Create Tourist Pass'}
+              {loading ? t('createPass.creatingPass') : t('createPass.createPassButton')}
             </Text>
           </TouchableOpacity>
         </View>
