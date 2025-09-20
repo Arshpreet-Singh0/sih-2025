@@ -16,12 +16,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 interface SOSModalProps {
   visible: boolean;
   onClose: () => void;
-  handleSOSConfirm : ()=>void
+  handleSOSConfirm: () => void;
 }
 
 const { width } = Dimensions.get('window');
 
-export default function SOSModal({ visible, onClose, handleSOSConfirm }: SOSModalProps) {
+export default function SOSModal({
+  visible,
+  onClose,
+  handleSOSConfirm,
+}: SOSModalProps) {
   const { userLocation } = useGeo();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -29,10 +33,10 @@ export default function SOSModal({ visible, onClose, handleSOSConfirm }: SOSModa
 
   const wsRef = useRef<WebSocket | null>(null);
 
-  const startSOS = async() => {
+  const startSOS = async (type : string) => {
     if (!userLocation) {
       alert('Location not available yet!');
-      
+
       return;
     }
 
@@ -45,7 +49,14 @@ export default function SOSModal({ visible, onClose, handleSOSConfirm }: SOSModa
         console.log('WS connected for SOS');
 
         // Send immediately and then continuously whenever location changes
-        wsRef.current?.send(JSON.stringify({ type: 'emergency', lat: userLocation.latitude, lng: userLocation.longitude }));
+        wsRef.current?.send(
+          JSON.stringify({
+            type: 'emergency',
+            emergencyType : type,
+            lat: userLocation.latitude,
+            lng: userLocation.longitude,
+          })
+        );
       };
 
       wsRef.current.onclose = () => console.log('WS disconnected');
@@ -57,7 +68,13 @@ export default function SOSModal({ visible, onClose, handleSOSConfirm }: SOSModa
   // Watch location changes from GeoContext
   useEffect(() => {
     if (userLocation && wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'emergency', lat: userLocation.latitude, lng: userLocation.longitude }));
+      wsRef.current.send(
+        JSON.stringify({
+          type: 'emergency',
+          lat: userLocation.latitude,
+          lng: userLocation.longitude,
+        })
+      );
     }
   }, [userLocation]);
 
@@ -68,7 +85,12 @@ export default function SOSModal({ visible, onClose, handleSOSConfirm }: SOSModa
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={handleClose}
+    >
       <View style={styles.overlay}>
         <View style={styles.modal}>
           <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
@@ -89,17 +111,37 @@ export default function SOSModal({ visible, onClose, handleSOSConfirm }: SOSModa
           </Text>
 
           <View style={styles.buttonContainer}>
-            <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={handleClose}>
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: '#DC2626' }]}
+              onPress={() => startSOS("medical")}
+
+            >
+              <Text style={[styles.confirmButtonText, { color: '#FFFFFF' }]}>
+                Send Medical SOS
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.buttonContainer}>
+            <TouchableOpacity
+              style={[styles.button, styles.cancelButton]}
+              onPress={handleClose}
+            >
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={[styles.button, styles.confirmButton]} onPress={startSOS}>
+            <TouchableOpacity
+              style={[styles.button, styles.confirmButton]}
+              onPress={() => startSOS("")}
+
+            >
               <Text style={styles.confirmButtonText}>Send SOS</Text>
             </TouchableOpacity>
           </View>
 
           <Text style={styles.disclaimer}>
-            Only use this feature in real emergency situations. False alarms may result in penalties.
+            Only use this feature in real emergency situations. False alarms may
+            result in penalties.
           </Text>
         </View>
       </View>
@@ -109,17 +151,67 @@ export default function SOSModal({ visible, onClose, handleSOSConfirm }: SOSModa
 
 const createStyles = (isDark: boolean) =>
   StyleSheet.create({
-    overlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.7)', justifyContent: 'center', alignItems: 'center', padding: 24 },
-    modal: { backgroundColor: isDark ? '#1F2937' : '#FFFFFF', borderRadius: 24, padding: 24, width: Math.min(width - 48, 400), alignItems: 'center' },
-    closeButton: { position: 'absolute', top: 16, right: 16, padding: 8, borderRadius: 20, backgroundColor: isDark ? '#374151' : '#F3F4F6' },
+    overlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.7)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    modal: {
+      backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
+      borderRadius: 24,
+      padding: 24,
+      width: Math.min(width - 48, 400),
+      alignItems: 'center',
+    },
+    closeButton: {
+      position: 'absolute',
+      top: 16,
+      right: 16,
+      padding: 8,
+      borderRadius: 20,
+      backgroundColor: isDark ? '#374151' : '#F3F4F6',
+    },
     iconContainer: { marginBottom: 24, marginTop: 16 },
-    title: { fontSize: 24, fontWeight: 'bold', color: isDark ? '#FFFFFF' : '#111827', marginBottom: 16, textAlign: 'center' },
-    message: { fontSize: 16, color: isDark ? '#D1D5DB' : '#374151', textAlign: 'center', lineHeight: 24, marginBottom: 32 },
-    buttonContainer: { flexDirection: 'row', gap: 16, width: '100%', marginBottom: 16 },
-    button: { flex: 1, paddingVertical: 16, borderRadius: 12, alignItems: 'center' },
+    title: {
+      fontSize: 24,
+      fontWeight: 'bold',
+      color: isDark ? '#FFFFFF' : '#111827',
+      marginBottom: 16,
+      textAlign: 'center',
+    },
+    message: {
+      fontSize: 16,
+      color: isDark ? '#D1D5DB' : '#374151',
+      textAlign: 'center',
+      lineHeight: 24,
+      marginBottom: 32,
+    },
+    buttonContainer: {
+      flexDirection: 'row',
+      gap: 16,
+      width: '100%',
+      marginBottom: 16,
+    },
+    button: {
+      flex: 1,
+      paddingVertical: 16,
+      borderRadius: 12,
+      alignItems: 'center',
+    },
     cancelButton: { backgroundColor: isDark ? '#374151' : '#F3F4F6' },
     confirmButton: { backgroundColor: '#EF4444' },
-    cancelButtonText: { color: isDark ? '#FFFFFF' : '#111827', fontSize: 16, fontWeight: '600' },
+    cancelButtonText: {
+      color: isDark ? '#FFFFFF' : '#111827',
+      fontSize: 16,
+      fontWeight: '600',
+    },
     confirmButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-    disclaimer: { fontSize: 12, color: isDark ? '#9CA3AF' : '#6B7280', textAlign: 'center', lineHeight: 16 },
+    disclaimer: {
+      fontSize: 12,
+      color: isDark ? '#9CA3AF' : '#6B7280',
+      textAlign: 'center',
+      lineHeight: 16,
+    },
   });
