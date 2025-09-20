@@ -4,12 +4,14 @@ import { Shield, TrendingUp, TrendingDown } from 'lucide-react-native';
 import { useGeo } from '@/context/GeoContext';
 import axios from 'axios';
 import { ML_API_URL } from '@/constants/constant';
+import { useTranslation } from 'react-i18next'; // Import useTranslation
 
 interface SafetyScoreCardProps {
   isDark: boolean;
 }
 
 export default function SafetyScoreCard({ isDark }: SafetyScoreCardProps) {
+  const { t } = useTranslation(); // Initialize t function for translations
   const { userLocation } = useGeo();
   const [data, setData] = useState<{
     state: string;
@@ -38,7 +40,7 @@ export default function SafetyScoreCard({ isDark }: SafetyScoreCardProps) {
         userLocation.latitude,
         userLocation.longitude,
         lastFetchedLocation.current.latitude,
-        lastFetchedLocation.current.longitude
+        userLocation.longitude
       ) >= 100; // Only fetch if moved ≥ 100m
 
     if (!shouldFetch) return;
@@ -72,7 +74,7 @@ export default function SafetyScoreCard({ isDark }: SafetyScoreCardProps) {
       <View style={styles.container}>
         <View style={styles.loaderContainer}>
           <ActivityIndicator size="large" color="#FF7F00" />
-          <Text style={styles.loaderText}>Fetching Safety Score...</Text>
+          <Text style={styles.loaderText}>{t('safetyScoreCard.fetchingScore')}</Text>
         </View>
       </View>
     );
@@ -80,7 +82,7 @@ export default function SafetyScoreCard({ isDark }: SafetyScoreCardProps) {
 
   const { state, status, score, time_risk, recommendations } = data;
   const scoreColor = getScoreColor(score);
-  const scoreLabel = getScoreLabel(score);
+  const scoreLabel = getScoreLabel(score, t);
   const trend = score >= 60 ? 'up' : 'down';
 
   return (
@@ -88,7 +90,7 @@ export default function SafetyScoreCard({ isDark }: SafetyScoreCardProps) {
       <View style={styles.header}>
         <View style={styles.titleContainer}>
           <Shield size={24} color={scoreColor} />
-          <Text style={styles.title}>Safety Score - {state}</Text>
+          <Text style={styles.title}>{t('safetyScoreCard.title', { state: state })}</Text>
         </View>
         <View style={styles.trendContainer}>
           {trend === 'up' ? <TrendingUp size={16} color="#EF4444" /> : <TrendingDown size={16} color="#10B981" />}
@@ -109,11 +111,11 @@ export default function SafetyScoreCard({ isDark }: SafetyScoreCardProps) {
         <View style={styles.progressBar}>
           <View style={[styles.progressFill, { width: `${score}%` }]} />
         </View>
-        <Text style={styles.progressText}>Based on current location & time</Text>
+        <Text style={styles.progressText}>{t('safetyScoreCard.basedOnLocationTime')}</Text>
       </View>
 
       <View style={styles.recommendationsContainer}>
-        <Text style={styles.recommendationsTitle}>Recommendations:</Text>
+        <Text style={styles.recommendationsTitle}>{t('safetyScoreCard.recommendations')}:</Text>
         {recommendations.filter(Boolean).map((rec, index) => (
           <Text key={index} style={styles.recommendationText}>
             • {rec}
@@ -126,7 +128,7 @@ export default function SafetyScoreCard({ isDark }: SafetyScoreCardProps) {
 
 // Helper functions
 const getScoreColor = (score: number) => (score >= 80 ? '#EF4444' : score >= 60 ? '#F59E0B' : '#10B981');
-const getScoreLabel = (score: number) => (score >= 80 ? 'High Risk' : score >= 60 ? 'Moderate Risk' : 'Low Risk');
+const getScoreLabel = (score: number, t: any) => (score >= 80 ? t('safetyScoreCard.highRisk') : score >= 60 ? t('safetyScoreCard.moderateRisk') : t('safetyScoreCard.lowRisk'));
 
 const createStyles = (isDark: boolean, scoreColor: string) =>
   StyleSheet.create({

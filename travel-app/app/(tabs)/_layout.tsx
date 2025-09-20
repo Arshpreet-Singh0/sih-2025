@@ -1,8 +1,10 @@
 import { Tabs } from 'expo-router';
 import { Chrome as Home, TriangleAlert as AlertTriangle, Settings, Clock, Map } from 'lucide-react-native';
 import { useColorScheme } from 'react-native';
+import { useTranslation } from 'react-i18next'; // Import useTranslation
 
 export default function TabLayout() {
+  const { t } = useTranslation(); // Initialize t function for translations
   const colorScheme = useColorScheme();
   
   const tintColorLight = '#FF7F00';
@@ -25,7 +27,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: t('tab.home'),
           tabBarIcon: ({ size, color }) => (
             <Home size={size} color={color} />
           ),
@@ -34,14 +36,14 @@ export default function TabLayout() {
       <Tabs.Screen
          name="maps"
         options={{
-          title: 'Map',
+          title: t('tab.map'),
           tabBarIcon: ({ size, color }) => <Map size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="sos-history"
         options={{
-          title: 'SOS History',
+          title: t('tab.sosHistory'),
           tabBarIcon: ({ size, color }) => (
             <Clock size={size} color={color} />
           ),
@@ -50,7 +52,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: 'Settings',
+          title: t('tab.settings'),
           tabBarIcon: ({ size, color }) => (
             <Settings size={size} color={color} />
           ),

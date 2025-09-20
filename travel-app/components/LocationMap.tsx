@@ -4,9 +4,10 @@ import MapView, { Marker, PROVIDER_GOOGLE, Polygon, Callout } from 'react-native
 import { useGeo } from '../context/GeoContext';
 import * as Location from 'expo-location';
 import * as Notifications from "expo-notifications";
-
+import { useTranslation } from 'react-i18next'; // Import useTranslation
 
 export default function LocationMap() {
+  const { t } = useTranslation(); // Initialize t function for translations
   const hasNotifiedRef = useRef(false);
   const { userLocation } = useGeo();
   const [address, setAddress] = useState<string | null>(null);
@@ -62,7 +63,7 @@ export default function LocationMap() {
           const formattedAddress = `${place.name || ''} ${place.street || ''}, ${place.city || ''}, ${place.region || ''}`.trim();
           setAddress(formattedAddress);
         } else {
-          setAddress('Unknown Location');
+          setAddress(t('locationMap.unknownLocation')); // Translated string
         }
 
         lastGeocodedLocation.current = { latitude, longitude };
@@ -95,8 +96,8 @@ export default function LocationMap() {
       hasNotifiedRef.current = true;
       Notifications.scheduleNotificationAsync({
       content: {
-        title: "⚠️ Warning",
-        body: "You entered a risky area. Stay alert!",
+        title: t('warning'), // Translated string
+        body: t('riskyAreaAlert'), // Translated string
       },
       trigger: null, // Fire immediately
     });
@@ -113,7 +114,7 @@ export default function LocationMap() {
     <View style={styles.container}>
       {/* Info Card */}
       <View style={styles.infoCard}>
-        <Text style={styles.infoTitle}>Your Location</Text>
+        <Text style={styles.infoTitle}>{t('locationMap.yourLocation')}</Text> // Translated string
         {loadingAddress ? (
           <ActivityIndicator size="small" color="#FF7F00" />
         ) : (
@@ -121,10 +122,10 @@ export default function LocationMap() {
             {address || `${userLocation.latitude.toFixed(6)}, ${userLocation.longitude.toFixed(6)}`}
           </Text>
         )}
-        <Text style={styles.infoText}>Risky Areas Nearby: {riskyAreas.length}</Text>
+        <Text style={styles.infoText}>{t('locationMap.riskyAreasNearby', { count: riskyAreas.length })}</Text> // Translated string
         {selectedArea && (
           <Text style={{ marginTop: 6, color: 'red', fontWeight: 'bold' }}>
-            ⚠ Inside: {selectedArea.name} - {selectedArea.description}
+            ⚠ {t('inside')}: {selectedArea.name} - {selectedArea.description} // Translated string
           </Text>
         )}
       </View>

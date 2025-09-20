@@ -12,6 +12,7 @@ import { TriangleAlert as AlertTriangle, X } from 'lucide-react-native';
 import { WS_API_URL } from '@/constants/constant';
 import { useGeo } from '@/context/GeoContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTranslation } from 'react-i18next'; // Import useTranslation
 
 interface SOSModalProps {
   visible: boolean;
@@ -26,6 +27,7 @@ export default function SOSModal({
   onClose,
   handleSOSConfirm,
 }: SOSModalProps) {
+  const { t } = useTranslation(); // Initialize t function for translations
   const { userLocation } = useGeo();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -35,7 +37,7 @@ export default function SOSModal({
 
   const startSOS = async (type : string) => {
     if (!userLocation) {
-      alert('Location not available yet!');
+      alert(t('sosModal.locationNotAvailable'));
 
       return;
     }
@@ -101,13 +103,18 @@ export default function SOSModal({
             <AlertTriangle size={64} color="#EF4444" />
           </View>
 
-          <Text style={styles.title}>Emergency SOS</Text>
+          <Text style={styles.title}>{t('sosModal.title')}</Text>
           <Text style={styles.message}>
-            Are you sure you want to send an emergency alert?
-            {'\n\n'}This will immediately notify:
-            {'\n'}• Local authorities
-            {'\n'}• Your emergency contacts
-            {'\n'}• Share your current location
+            {t('sosModal.confirmation')}
+            {`
+
+`}{t('sosModal.notificationIntro')}:
+            {`
+`}• {t('sosModal.notifyAuthorities')}
+            {`
+`}• {t('sosModal.notifyContacts')}
+            {`
+`}• {t('sosModal.shareLocation')}
           </Text>
 
           <View style={styles.buttonContainer}>
@@ -117,7 +124,7 @@ export default function SOSModal({
 
             >
               <Text style={[styles.confirmButtonText, { color: '#FFFFFF' }]}>
-                Send Medical SOS
+                {t('sosModal.sendMedicalSOS')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -127,7 +134,7 @@ export default function SOSModal({
               style={[styles.button, styles.cancelButton]}
               onPress={handleClose}
             >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
+              <Text style={styles.cancelButtonText}>{t('sosModal.cancel')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -135,13 +142,12 @@ export default function SOSModal({
               onPress={() => startSOS("")}
 
             >
-              <Text style={styles.confirmButtonText}>Send SOS</Text>
+              <Text style={styles.confirmButtonText}>{t('sosModal.send')}</Text>
             </TouchableOpacity>
           </View>
 
           <Text style={styles.disclaimer}>
-            Only use this feature in real emergency situations. False alarms may
-            result in penalties.
+            {t('sosModal.disclaimer')}
           </Text>
         </View>
       </View>
