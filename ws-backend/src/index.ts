@@ -256,6 +256,13 @@ wss.on("connection", function connection(ws, request) {
         }
       }
 
+      if(parsedData.type=="ack"){
+        const userId = parsedData.id;
+        const user = users.find((x) => x.userId === userId);
+
+        user?.ws?.send(JSON.stringify({ type: "akg" }));
+      }
+
       // -------------------- LEAVE ROOM --------------------
       if (parsedData.type === "leave_room") {
         users = users.filter((u) => u.ws !== ws);
